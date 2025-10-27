@@ -13,9 +13,11 @@ class CurrentUserIconListComponentTest < ViewComponent::TestCase
       LearningTimeFramesUser.create!(user: kimura, learning_time_frame_id: 85)
       LearningTimeFramesUser.create!(user: kensyu, learning_time_frame_id: 85)
 
-      users = User.students_and_trainees.joins(:learning_time_frames).merge(LearningTimeFrame.active_now)
-      assert_includes users, kimura
-      assert_includes users, kensyu
+      users_for_time_slot = User.currently_learning_except(users(:hatsuno))
+      render_inline(Users::CurrentUserIconListComponent.new(users: users_for_time_slot))
+
+      assert_selector "img[alt='#{kimura.login_name}']"
+      assert_selector "img[alt='#{kensyu.login_name}']"
     end
   end
 
@@ -29,14 +31,12 @@ class CurrentUserIconListComponentTest < ViewComponent::TestCase
       LearningTimeFramesUser.create!(user: kensyu, learning_time_frame_id: 85)
       LearningTimeFramesUser.create!(user: current_user, learning_time_frame_id: 85)
 
-      users_for_time_slot = User.students_and_trainees
-                                .joins(:learning_time_frames)
-                                .merge(LearningTimeFrame.active_now)
-                                .where.not(id: current_user.id)
+      users_for_time_slot = User.currently_learning_except(current_user)
+      render_inline(Users::CurrentUserIconListComponent.new(users: users_for_time_slot))
 
-      assert_includes users_for_time_slot, kimura
-      assert_includes users_for_time_slot, kensyu
-      assert_not_includes users_for_time_slot, current_user
+      assert_selector "img[alt='#{kimura.login_name}']"
+      assert_selector "img[alt='#{kensyu.login_name}']"
+      assert_no_selector "img[alt='#{current_user.login_name}']"
     end
   end
 end
