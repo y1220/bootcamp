@@ -3,6 +3,8 @@
 require 'test_helper'
 
 class SurveyTest < ActiveSupport::TestCase
+  fixtures :surveys
+
   test 'before_start? returns true when current time is before start_at' do
     survey = surveys(:survey1)
     survey.start_at = Time.current + 1.day
